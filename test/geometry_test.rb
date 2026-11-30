@@ -251,7 +251,11 @@ class GeometryBuilderTest < Minitest::Test
 
     renamed = Marshal.load(Marshal.dump(collection))
     renamed["features"][2]["properties"]["name"] = "Something else"
-    refute_empty checks.drift(renamed, selection)
+    lines = checks.drift(renamed, selection)
+
+    assert_equal 2, lines.size
+    assert_match(/\Athe selection has \S+ .* \(.+\) and the outline does not match it\z/, lines.first)
+    assert_match(/\Athe outline has \S+ .* \(Something else\), which the selection does not\z/, lines.last)
   end
 
   # The digest lets a pull request skip fetching a port whose outline was
