@@ -32,8 +32,7 @@ module Seaports
         selected = Array(selection["features"]).map do |entry|
           signature(entry["kind"], entry["osm"], entry["name"], entry["approach"], [], entry["category"])
         end
-        lines = (selected - shipped).map { |sig| "the selection has #{sig.first} #{sig[1].join(', ')} (#{sig[2]}) and the outline does not match it" }
-        lines += (shipped - selected).map { |sig| "the outline has #{sig.first} #{sig[1].join(', ')} (#{sig[2]}), which the selection does not" }
+        lines = feature_drift(selected, shipped)
         lines << "the ends differ from the selection's" unless collection["ends"] == selection["ends"]
         lines
       end

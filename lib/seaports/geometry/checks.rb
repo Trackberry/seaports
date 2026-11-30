@@ -73,10 +73,15 @@ module Seaports
         selected = Array(selection["features"]).map do |entry|
           signature(entry["kind"], entry["osm"], entry["name"], entry["operator"], entry["cargo"], entry["category"])
         end
-        lines = (selected - shipped).map { |sig| "the selection has #{sig.first} #{sig[1].join(', ')} (#{sig[2]}) and the outline does not match it" }
-        lines += (shipped - selected).map { |sig| "the outline has #{sig.first} #{sig[1].join(', ')} (#{sig[2]}), which the selection does not" }
+        lines = feature_drift(selected, shipped)
         lines << "the quays differ from the selection's" unless Array(collection["quays"]).sort == Array(selection["quays"]).sort
         lines
+      end
+
+      # The signatures on one side only, as lines for a person.
+      def self.feature_drift(selected, shipped)
+        (selected - shipped).map { |sig| "the selection has #{sig.first} #{sig[1].join(', ')} (#{sig[2]}) and the outline does not match it" } +
+          (shipped - selected).map { |sig| "the outline has #{sig.first} #{sig[1].join(', ')} (#{sig[2]}), which the selection does not" }
       end
 
       def self.signature(kind, osm, name, operator, cargo, category)
