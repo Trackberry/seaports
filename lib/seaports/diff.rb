@@ -145,11 +145,7 @@ module Seaports
     # move a port onto another holiday calendar, so all are listed, though
     # none is a failure on its own.
     def resubdivided
-      @resubdivided ||= common.filter_map do |locode|
-        was = @before[locode][:path].to_s
-        now = @after[locode][:path].to_s
-        [locode, @after[locode][:name], was, now] if was != now
-      end
+      @resubdivided ||= changed_strings(:path)
     end
 
     # The subset of resubdivided whose principal subdivision went from one
@@ -165,11 +161,7 @@ module Seaports
     # a string ("" for none). A table from before the column existed has
     # none, so every zone is new.
     def rezoned
-      @rezoned ||= common.filter_map do |locode|
-        was = @before[locode][:zone].to_s
-        now = @after[locode][:zone].to_s
-        [locode, @after[locode][:name], was, now] if was != now
-      end
+      @rezoned ||= changed_strings(:zone)
     end
 
     # Empty means the refresh may ship. Anything here is a reason it may not,
@@ -280,6 +272,16 @@ module Seaports
 
       "#{reassigned.size} ports moved to another principal subdivision, past the #{(MAXIMUM_REASSIGNMENT * 100).round}% limit: " \
         "a source reshuffled its codes."
+    end
+
+    # [locode, name, was, now] for each port in both tables whose +key+
+    # changed, compared as strings ("" for none).
+    def changed_strings(key)
+      common.filter_map do |locode|
+        was = @before[locode][key].to_s
+        now = @after[locode][key].to_s
+        [locode, @after[locode][:name], was, now] if was != now
+      end
     end
 
     def common
