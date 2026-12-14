@@ -158,12 +158,6 @@ module Seaports
       { "override" => coordinate_overrides, "wpi" => wpi, "wikidata" => wikidata }
     end
 
-    # Every supplementary position the builder would use, one per port, in
-    # precedence order: hand-written, then World Port Index, then Wikidata.
-    def self.all_coordinates
-      coordinate_layers.values.reverse.reduce({}, :merge)
-    end
-
     # The alternate-name files, best first, each { locode => [names] }. Read by
     # the same rules, source required, because a generated file is still one a
     # person reviews.
@@ -345,10 +339,6 @@ module Seaports
 
     def located_count
       rows.count { |row| !row[2].nil? }
-    end
-
-    def subdivided_count
-      rows.count { |row| !row[5].nil? }
     end
 
     # Overrides worth a person's attention, written the way they should read
