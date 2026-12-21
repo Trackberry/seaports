@@ -3,6 +3,10 @@
 Entries are written by `.github/workflows/refresh.yml` when it opens a refresh
 pull request, or by hand for a code change; a person merges both.
 
+## 1.10.0 — 2026-12-21
+
+UN/LOCODE release unknown. 17567 sea ports (17567 before): 0 added, 0 removed, 0 renamed, 2 repositioned, 1 with a new subdivision (0 moved to another principal one), 0 with a new time zone.
+
 ## 1.9.0 — 2026-11-24
 
 Each port's IANA time zone, so a local time with no offset, or an offset taken on another date, can be read in the port's own clock: `Seaports.timezone("ESVLC")` is `"Europe/Madrid"`, and `Seaports::Port#timezone` the same. The table gains `timezone` and `timezone_source` columns, before `alternate_names`. 17,038 of the 17,567 ports have a zone, always one tzdata's `zone.tab` lists for the port's country, except in `XZ` and `HM`, which `zone.tab` does not list and whose ports take whatever zone the map has where they are, often the open sea's (`Etc/GMT-5`, which is UTC+5):
