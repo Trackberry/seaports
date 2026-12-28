@@ -3,6 +3,12 @@
 Entries are written by `.github/workflows/refresh.yml` when it opens a refresh
 pull request, or by hand for a code change; a person merges both.
 
+## 1.10.1 — 2026-12-28
+
+Internal refactoring, no behavior change: the geometry builder rescues clip failures by class instead of re-raising the others. The port table and the outlines are the same as in 1.10.0.
+
+Tested on Ruby 4.1.
+
 ## 1.10.0 — 2026-12-21
 
 UN/LOCODE release unknown. 17567 sea ports (17567 before): 0 added, 0 removed, 0 renamed, 2 repositioned, 1 with a new subdivision (0 moved to another principal one), 0 with a new time zone.
