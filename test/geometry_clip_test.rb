@@ -298,6 +298,33 @@ class GeometryClipTest < Minitest::Test
   end
 end
 
+# How a clip failure reaches the build, with or without GEOS: Clip's own
+# errors become Invalid, anything else is left as it is.
+class GeometryClipFailureTest < Minitest::Test
+  Builder = Seaports::Geometry::Builder
+  Clip = Seaports::Geometry::Clip
+
+  def build
+    sel = {
+      "locode" => "NLRTM", "reviewed_at" => "2026-11-23", "position_outside" => "The test harbour is drawn around it.",
+      "port_limits" => { "derive" => "hull", "buffer_m" => 300, "note" => "n", "clip" => "water" },
+      "features" => [{ "osm" => "way/1", "kind" => "terminal", "name" => "West Quay", "cargo" => ["bulk"], "note" => "n" }]
+    }
+    Builder.new(sel, shapes: ->(refs) { { "way/1" => Harbour::WEST }.slice(*refs) }, water: ->(_bbox) { Harbour.water },
+                     tags: ->(refs) { refs.to_h { |ref| [ref, { "name" => "West Quay" }] } }, inside: ->(_bbox) { [] }).build
+  end
+
+  def test_a_clip_failure_is_refused_as_invalid
+    error = Clip.stub(:geos_version, -> { raise Clip::Failed, "no ring" }) { assert_raises(Builder::Invalid) { build } }
+
+    assert_equal "NLRTM: clip: water failed: no ring", error.message
+  end
+
+  def test_any_other_error_is_left_as_it_is
+    Clip.stub(:geos_version, -> { raise ArgumentError, "bug" }) { assert_raises(ArgumentError) { build } }
+  end
+end
+
 # The sea's side of the coastline, on its own.
 class GeometryClipSeaTest < Minitest::Test
   include Harbour

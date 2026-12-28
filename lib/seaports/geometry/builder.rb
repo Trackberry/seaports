@@ -198,9 +198,7 @@ module Seaports
         props["source"] = "#{props['source']}, less #{refs.join(', ')} (see exclude)"
         props["exclude"] = excludes.map { |entry| { "osm" => entry["osm"], "why" => entry["why"].strip } }
         limits.merge("geometry" => geometry)
-      rescue StandardError => e
-        raise unless e.is_a?(Clip::Failed) || e.is_a?(Clip::Unavailable) || (defined?(RGeo::Error::RGeoError) && e.is_a?(RGeo::Error::RGeoError))
-
+      rescue *clip_failures => e
         raise Invalid, "#{locode}: port_limits exclude failed: #{e.message}"
       end
 
@@ -433,13 +431,13 @@ module Seaports
         end
 
         clip.geometry
-      # RGeo is named only once rgeo has loaded, which Clip::Unavailable says
-      # it did not.
-      rescue StandardError => e
-        raise unless e.is_a?(Clip::Failed) || e.is_a?(Clip::Unavailable) || (defined?(RGeo::Error::RGeoError) && e.is_a?(RGeo::Error::RGeoError))
-
+      rescue *clip_failures => e
         raise Invalid, "#{locode}: clip: water failed: #{e.message}"
       end
+
+      # RGeo is named only once rgeo has loaded, which Clip::Unavailable says
+      # it did not.
+      def clip_failures = [Clip::Failed, Clip::Unavailable, (RGeo::Error::RGeoError if defined?(RGeo::Error::RGeoError))].compact
 
       def properties(entry, refs, geometry, source:, osm_tags: nil)
         properties = {
